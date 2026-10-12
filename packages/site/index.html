@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Shrinkwatch</title>
+  <meta name="description" content="Find the groceries you rebuy that quietly got smaller, and what it costs you. Runs on your own order history, entirely in your browser.">
+  <meta property="og:title" content="Shrinkwatch: your groceries shrank. Here is what it costs you.">
+  <meta property="og:description" content="Reads your own grocery order history, finds items that got smaller, and puts a dollar figure on it. Nothing leaves your browser.">
+  <meta property="og:image" content="og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap row between">
+      <a class="brand" href="#top"><img src="icon.png" alt="" width="24" height="24"><b>Shrinkwatch</b></a>
+      <nav class="row">
+        <a href="#demo">Demo</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/zaydmulani09/shrinkwatch">GitHub</a>
+        <button class="btn-ghost" id="theme">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">Shrinkflation, measured on your own receipts</p>
+        <h1>Your groceries got smaller. See what it costs you.</h1>
+        <p class="lede">Shrinkwatch reads your own order history from Amazon, Walmart, Instacart, Target, and Kroger, finds the things you keep rebuying that quietly shrank, and turns it into one number. It runs entirely in your browser.</p>
+        <div class="row">
+          <a class="btn btn-primary" href="#demo">Try it with sample orders</a>
+          <a class="btn" href="https://github.com/zaydmulani09/shrinkwatch/releases/latest">Get the Chrome extension</a>
+        </div>
+      </div>
+      <figure class="hero-art card" aria-label="Example: a 32 fl oz bottle became 28 fl oz at the same price">
+        <div class="art-row"><span class="art-name">Sports drink</span><span class="chip chip-accent">Same price: $2.48</span></div>
+        <div class="art-bar"><div class="art-fill old"></div><span>32 fl oz</span></div>
+        <div class="art-bar"><div class="art-fill new"></div><span>28 fl oz</span></div>
+        <div class="art-foot"><span>12.5% less in the bottle</span><b>+14.3% per fl oz</b></div>
+      </figure>
+    </section>
+
+    <section id="demo" class="wrap stack demo">
+      <div class="section-head">
+        <h2>Try it</h2>
+        <p class="muted">Use the sample history, or paste your own order text or CSV. It is parsed by this page, on your device. Open your browser's network tab and watch: nothing is sent.</p>
+      </div>
+      <div class="card pad stack">
+        <div class="row">
+          <button class="btn-primary" id="sample">Load sample orders</button>
+          <span class="muted small">21 months of made up orders from five stores.</span>
+        </div>
+        <textarea id="paste" aria-label="Paste order text or CSV" placeholder="Paste order text or a CSV here, for example:&#10;&#10;Order placed March 4, 2025&#10;Gatorade Thirst Quencher Fruit Punch 32 fl oz  Qty 2  $4.96&#10;Order placed September 3, 2025&#10;Gatorade Thirst Quencher Fruit Punch 28 fl oz  Qty 2  $4.96"></textarea>
+        <div class="row">
+          <button id="analyze">Analyze pasted orders</button>
+          <label class="btn" for="file">Open CSV file</label>
+          <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+          <button class="btn-ghost" id="reset" hidden>Clear</button>
+        </div>
+        <div class="notice" id="status" hidden></div>
+      </div>
+
+      <div id="results" class="stack" hidden>
+        <div id="headline"></div>
+        <h3 class="section-title">Items that shrank</h3>
+        <div id="list"></div>
+        <h3 class="section-title">Share card</h3>
+        <p class="muted small">Tick up to three items. The image holds the headline and those items only: no store, dates, prices paid, or orders.</p>
+        <div class="card sw-share pad"><canvas id="card" width="1200" height="630" aria-label="Share card preview"></canvas></div>
+        <div class="row"><button class="btn-primary" id="download">Download PNG</button></div>
+      </div>
+    </section>
+
+    <section id="how" class="wrap stack">
+      <div class="section-head"><h2>How it works</h2></div>
+      <div class="steps">
+        <div class="card pad">
+          <span class="step">1</span>
+          <h3>Capture</h3>
+          <p class="muted">The extension reads order pages as you open them, or scans older pages when you ask. No logins are shared and nothing is scraped in the background.</p>
+        </div>
+        <div class="card pad">
+          <span class="step">2</span>
+          <h3>Match</h3>
+          <p class="muted">Purchases are grouped by the store's product id, or by name with sizes stripped. Two sizes bought in the same period stay separate, so a 12 oz box never looks like a shrunken 18 oz box.</p>
+        </div>
+        <div class="card pad">
+          <span class="step">3</span>
+          <h3>Measure</h3>
+          <p class="muted">Any drop of 2% or more is flagged with the old and new unit price. Your own buying frequency turns it into dollars a year.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="wrap stack">
+      <div class="section-head"><h2>Privacy, enforced in code</h2></div>
+      <div class="card pad privacy">
+        <ul>
+          <li><b>No servers.</b> There is no Shrinkwatch backend, account, or analytics.</li>
+          <li><b>This page cannot phone home.</b> Its Content Security Policy sets <code>connect-src 'none'</code>, so the browser blocks every network request from scripts.</li>
+          <li><b>The extension asks for one permission:</b> storage. It runs only on the five supported stores.</li>
+          <li><b>The build fails on network code.</b> A check rejects any use of fetch, XMLHttpRequest, sendBeacon, or WebSocket in the extension.</li>
+          <li><b>Open source.</b> Read every line on <a href="https://github.com/zaydmulani09/shrinkwatch">GitHub</a>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot muted small">
+    <p>Sample data mirrors publicly reported package changes; its prices and dates are invented. Store adapters are best effort and can break when a store redesigns its pages. Not affiliated with any retailer.</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
