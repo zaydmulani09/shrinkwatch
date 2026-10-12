@@ -1,6 +1,6 @@
 // Headless screenshots of the extension with the demo data, for the README and store listing.
 import { chromium } from '@playwright/test';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { samplePurchases } from '../packages/core/src/sample.ts';
@@ -31,5 +31,7 @@ await popup.goto(`chrome-extension://${id}/popup.html`);
 await popup.waitForTimeout(300);
 await popup.screenshot({ path: 'docs/popup.png' });
 await page.locator('#card').screenshot({ path: 'docs/share-card.png' });
+const og = await page.locator('#card').evaluate((c) => c.toDataURL('image/png').split(',')[1]);
+writeFileSync('packages/site/public/og.png', Buffer.from(og, 'base64'));
 await ctx.close();
 console.log('screens written to docs/');
