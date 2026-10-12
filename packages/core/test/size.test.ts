@@ -100,5 +100,6 @@ describe('helpers', () => {
     expect(unitPriceLabel(5 / s.value, s)).toBe('$0.500/oz');
     expect(unitPriceLabel(0.25, parseSize('12 ct')!)).toBe('$0.250/ea');
     expect(unitPriceLabel(0.01, parseSize('240 sheets')!)).toBe('$0.010/sheet');
+    expect(unitPriceLabel(0.0054, parseSize('240 sheets')!)).toBe('$0.0054/sheet');
   });
 });

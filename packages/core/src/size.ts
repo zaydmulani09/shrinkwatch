@@ -181,5 +181,5 @@ export function unitPriceLabel(pricePerBase: number, size: Size): string {
   if (size.dimension === 'mass') return `$${(pricePerBase * 28.3495).toFixed(3)}/oz`;
   if (size.dimension === 'volume') return `$${(pricePerBase * 29.5735).toFixed(3)}/fl oz`;
   const unit = size.unit === 'ct' ? 'ea' : size.unit.replace(/s$/, '');
-  return `$${pricePerBase.toFixed(3)}/${unit}`;
+  return `$${pricePerBase.toFixed(pricePerBase < 0.01 ? 4 : 3)}/${unit}`;
 }
