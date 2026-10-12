@@ -10,7 +10,7 @@ initTheme(null);
 
 function say(text: string, kind: '' | 'ok' | 'err' = '') {
   status.hidden = false;
-  status.className = `notice ${kind}`;
+  status.className = `note ${kind}`;
   status.textContent = text;
 }
 
@@ -18,11 +18,11 @@ async function render() {
   const { purchases, dismissed, scan } = await getState();
   const r = analyze(purchases, dismissed);
   const mini = $('mini');
-  mini.className = `card mini${r.flags.length ? '' : ' zero'}`;
+  mini.className = `mini${r.flags.length ? '' : ' zero'}`;
   mini.innerHTML = r.flags.length
-    ? `<div class="big">${money(r.annualExtra, false)}<small>/yr</small></div>
-       <p>${r.flags.length} item${r.flags.length === 1 ? '' : 's'} you rebuy shrank ${r.shrinkPct.toFixed(1)}% on average.</p>`
-    : `<div class="big">0%</div><p>${purchases.length ? `No shrink in ${purchases.length} captured purchases yet.` : 'Nothing captured yet. Open your order history to start.'}</p>`;
+    ? `<p class="sw-figure fig">${money(r.annualExtra, false)}<span class="per">a year</span></p>
+       <p class="mini-story">That is the extra you pay because ${r.flags.length === 1 ? '1 thing' : `${r.flags.length} things`} you keep buying got smaller, by ${r.shrinkPct.toFixed(1)}%${r.flags.length === 1 ? '' : ' on average'}.</p>`
+    : `<p class="sw-figure fig">$0<span class="per">a year</span></p><p class="mini-story">${purchases.length ? `No shrink in ${purchases.length} captured purchases yet.` : 'Nothing captured yet. Open your order history to start.'}</p>`;
   scanBtn.textContent = scan?.active ? `Stop scan (page ${scan.pagesDone + 1})` : 'Scan older orders';
 }
 

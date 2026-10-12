@@ -7,15 +7,15 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body class="popup">
-  <header class="brand"><img src="logo.svg" alt="" width="22" height="22"><b>Shrinkwatch</b></header>
-  <section class="card mini" id="mini" aria-live="polite"></section>
-  <div class="notice" id="status" hidden></div>
-  <div class="stack-sm">
-    <button class="btn-primary" id="capture">Capture this page</button>
-    <button id="scan">Scan older orders</button>
-    <button id="open">Open dashboard</button>
+  <header class="pop-head"><span class="wordmark">Shrinkwatch</span><span class="label">Your orders</span></header>
+  <section class="mini" id="mini" aria-live="polite"></section>
+  <p class="note" id="status" hidden></p>
+  <div class="pop-actions">
+    <button type="button" class="btn btn-ink" id="capture">Capture this page</button>
+    <button type="button" class="btn" id="scan">Scan older orders</button>
+    <button type="button" class="btn" id="open">Open the receipt</button>
   </div>
-  <p class="foot muted">Works on your Amazon, Walmart, Instacart, Target, and Kroger order history. Stored only on this device.</p>
+  <p class="pop-foot">Reads your order pages on Amazon, Walmart, Instacart, Target, and Kroger. Everything stays on this device.</p>
   <script src="popup.js"></script>
 </body>
 </html>
