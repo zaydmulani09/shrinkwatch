@@ -11,7 +11,7 @@ Everything runs on your device. No servers, no accounts, no analytics, and the b
 **Live demo:** https://zaydmulani09.github.io/shrinkwatch/ (sample data, paste box, share card; same code as the extension)
 **Download:** [latest release](https://github.com/zaydmulani09/shrinkwatch/releases/latest) (`shrinkwatch-extension.zip`)
 
-![Dashboard with the sample order history](docs/dashboard-light.png)
+![The demo site: a sample household's yearly loss, with the biggest offender drawn to scale](docs/screens/after-1440-fold.png)
 
 ## What it does
 
@@ -23,9 +23,9 @@ Everything runs on your device. No servers, no accounts, no analytics, and the b
 - **Makes a share card.** A PNG with the headline and up to three items you tick. Nothing else goes on it: no store, dates, prices paid, or order numbers.
 - **Takes pasted orders too.** Paste order text from any store or a receipt, or load a CSV (Amazon's "Request your data" order history export works). The same core parses it.
 
-| Popup | Share card |
-| --- | --- |
-| ![Popup](docs/popup.png) | ![Share card](docs/share-card.png) |
+| Extension dashboard | Popup | Share card |
+| --- | --- | --- |
+| ![Dashboard](docs/dashboard-light.png) | ![Popup](docs/popup.png) | ![Share card](docs/share-card.png) |
 
 ## Privacy
 
@@ -85,6 +85,12 @@ All of this lives in `packages/core` as pure, DOM-free TypeScript with unit test
 5. Add a display name in `RETAILERS` in `packages/core/ui/index.ts`, then run `npm test`.
 
 If the generic extractor gets a store wrong, prefer a better hint (product link pattern, date wording, a promo heading to skip) over store-specific DOM code.
+
+## Design
+
+The site and extension share one look: an editorial data story printed on a receipt. Warm paper, ink, and one red that only ever means money or size lost. Type is Newsreader, Libre Franklin, and IBM Plex Mono, subset and served from this repo, so there are still no third-party requests. The reasoning, the AI-template tells it avoids, and the full token set are in [docs/design-brief.md](docs/design-brief.md). Before and after screenshots are in [docs/screens](docs/screens).
+
+Checks that keep it honest: axe-core runs in the site smoke test (phone width, light, and dark paper), and `scripts/lighthouse.sh` runs Lighthouse headlessly on the built site or a URL.
 
 ## Development
 
