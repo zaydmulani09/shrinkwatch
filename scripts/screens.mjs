@@ -26,10 +26,14 @@ for (const theme of ['light', 'dark']) {
   await page.screenshot({ path: `docs/dashboard-${theme}.png` });
 }
 const popup = await ctx.newPage();
-await popup.setViewportSize({ width: 360, height: 420 });
+await popup.setViewportSize({ width: 360, height: 460 });
 await popup.goto(`chrome-extension://${id}/popup.html`);
 await popup.waitForTimeout(300);
 await popup.screenshot({ path: 'docs/popup.png' });
+await page.locator('#list .line-toggle').first().click();
+await page.screenshot({ path: 'docs/dashboard-open.png', fullPage: false });
+await page.locator('#card').scrollIntoViewIfNeeded();
+await page.waitForTimeout(300);
 await page.locator('#card').screenshot({ path: 'docs/share-card.png' });
 const og = await page.locator('#card').evaluate((c) => c.toDataURL('image/png').split(',')[1]);
 writeFileSync('packages/site/public/og.png', Buffer.from(og, 'base64'));
