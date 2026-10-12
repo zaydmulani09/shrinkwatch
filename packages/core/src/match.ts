@@ -33,12 +33,21 @@ const STOP = new Set(
   'the and with of a an for in by to from new size value pack bag box jar can bottle tub carton pouch container count ct oz each per'.split(' '),
 );
 
+// Order histories repeat the same few hundred titles, so tokenizing is memoized.
+// ponytail: unbounded cache, fine for one page's history; bound it if this runs over huge imports.
+const tokenCache = new Map<string, string[]>();
+
 export function nameTokens(name: string): string[] {
-  const words = stripSize(name)
-    .replace(/[^a-z0-9%]+/g, ' ')
-    .split(' ')
-    .filter((w) => w && !STOP.has(w));
-  return [...new Set(words.map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w)))];
+  let tokens = tokenCache.get(name);
+  if (!tokens) {
+    const words = stripSize(name)
+      .replace(/[^a-z0-9%]+/g, ' ')
+      .split(' ')
+      .filter((w) => w && !STOP.has(w));
+    tokens = [...new Set(words.map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w)))];
+    tokenCache.set(name, tokens);
+  }
+  return [...tokens];
 }
 
 function closeWord(a: string, b: string): boolean {
