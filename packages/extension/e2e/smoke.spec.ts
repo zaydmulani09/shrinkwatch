@@ -51,6 +51,9 @@ async function extPage(path: string): Promise<Page> {
   return page;
 }
 
+const ACTIVE = '#list .receipt > .lines > .line';
+const ACTIVE_NAMES = `${ACTIVE} .line-name`;
+
 const stored = (page: Page) => page.evaluate(async () => (((await chrome.storage.local.get('purchases')).purchases as unknown[]) ?? []).length);
 
 test('captures order pages passively and shows the shrink', async () => {
@@ -63,8 +66,8 @@ test('captures order pages passively and shows the shrink', async () => {
   const dash = await extPage('dashboard.html');
   await expect.poll(() => stored(dash)).toBe(11);
 
-  await expect(dash.getByTestId('headline')).toContainText('/yr');
-  const titles = await dash.locator('.sw-item h3').allTextContents();
+  await expect(dash.getByTestId('headline')).toContainText('a year');
+  const titles = await dash.locator(ACTIVE_NAMES).allTextContents();
   expect(titles.some((t) => t.includes('Charmin'))).toBe(true);
   expect(titles.some((t) => t.includes('Gatorade'))).toBe(true);
   expect(titles.some((t) => t.includes('Doritos'))).toBe(true);
@@ -82,14 +85,15 @@ test('captures order pages passively and shows the shrink', async () => {
 
 test('dismissals persist across reloads', async () => {
   const dash = await extPage('dashboard.html');
-  const first = dash.locator('.sw-item:not(.dismissed)').first();
-  const name = await first.locator('h3').textContent();
-  await first.getByRole('button', { name: 'Different product' }).click();
-  await expect(dash.locator('.sw-list').first().locator('.sw-item')).toHaveCount(4);
+  const first = dash.locator(ACTIVE).first();
+  const name = await first.locator('.line-name').textContent();
+  await first.locator('.line-toggle').click();
+  await first.getByRole('button', { name: 'Not the same product' }).click();
+  await expect(dash.locator(ACTIVE)).toHaveCount(4);
   await dash.reload();
-  await expect(dash.locator('.sw-list').first().locator('.sw-item')).toHaveCount(4);
-  await expect(dash.locator('details summary')).toContainText('Dismissed as different products (1)');
-  expect(await dash.locator('.sw-list').first().locator('h3').allTextContents()).not.toContain(name);
+  await expect(dash.locator(ACTIVE)).toHaveCount(4);
+  await expect(dash.locator('details.removed summary')).toContainText('Taken off by you (1)');
+  expect(await dash.locator(ACTIVE_NAMES).allTextContents()).not.toContain(name);
 });
 
 test('manual capture, paste import, and the popup work', async () => {
@@ -108,11 +112,11 @@ test('manual capture, paste import, and the popup work', async () => {
   await dash.fill('#paste', 'Order placed March 4, 2025\nSkippy Creamy Peanut Butter 16.3 oz $2.99\nOrder placed August 9, 2025\nSkippy Creamy Peanut Butter 15 oz $2.99');
   await dash.click('#doImport');
   await expect(dash.locator('#importStatus')).toContainText('Read 2 purchases (TEXT), 2 new');
-  await expect(dash.locator('.sw-list').first().locator('h3')).toContainText(['Skippy']);
+  await expect(dash.locator(ACTIVE_NAMES).filter({ hasText: 'Skippy' })).toHaveCount(1);
 
   const popup = await extPage('popup.html');
-  await expect(popup.locator('#mini .big')).toContainText('/yr');
-  await expect(popup.locator('#mini')).toContainText('5 items you rebuy shrank');
+  await expect(popup.locator('#mini .sw-figure')).toContainText('a year');
+  await expect(popup.locator('#mini')).toContainText('5 things you keep buying got smaller');
 });
 
 test('makes no external requests and logs no errors', async () => {

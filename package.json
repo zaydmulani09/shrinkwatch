@@ -19,6 +19,7 @@
     "check": "npm run typecheck && npm test && npm run build && npm run smoke"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.64.0",
     "@types/chrome": "^0.3.5",
     "@types/jsdom": "^30.0.0",
