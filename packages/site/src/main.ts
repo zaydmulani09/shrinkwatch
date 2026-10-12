@@ -26,9 +26,11 @@ const box = $<HTMLTextAreaElement>('pasteBox');
 const runBtn = $<HTMLButtonElement>('run');
 const shareNote = $('shareNote');
 
-const sample = samplePurchases();
+// Built on first need: the first screen is prerendered and does not need it.
+let sampleCache: Purchase[] | undefined;
+const sample = () => (sampleCache ??= samplePurchases());
 let mode: 'sample' | 'you' = 'sample';
-let purchases: Purchase[] = sample;
+let purchases: Purchase[] = [];
 let pending: Purchase[] = [];
 let share: Set<string> | undefined;
 let report!: Report;
@@ -76,7 +78,7 @@ Delivery fee $3.99`;
 /* Results ----------------------------------------------------------------------------------- */
 
 function renderHero(r: Report) {
-  const hero = heroHTML(r, sample.length);
+  const hero = heroHTML(r, sample().length);
   $('headline').innerHTML = hero.headline;
   $('heroPack').innerHTML = hero.pack;
 }
@@ -85,6 +87,7 @@ function renderHero(r: Report) {
 let belowLive = false;
 
 function render() {
+  if (mode === 'sample') purchases = sample();
   report = analyze(purchases, dismissed);
   share ??= defaultShare(report);
   for (const id of share) if (!report.flags.some((f) => f.id === id)) share.delete(id);
@@ -230,7 +233,7 @@ runBtn.onclick = () => {
 
 $('backToSample').onclick = () => {
   mode = 'sample';
-  purchases = sample;
+  purchases = sample();
   share = undefined;
   open.clear();
   render();
@@ -253,7 +256,6 @@ $('copy').onclick = async () => {
   say((await copyCanvas(canvas)) ? 'Copied. Paste it into a post or a message.' : 'This browser does not allow copying images. Use Download instead.', 'ok');
 };
 const nativeShare = $<HTMLButtonElement>('nativeShare');
-nativeShare.hidden = !canShareFiles();
 nativeShare.onclick = async () => {
   await wakeCard();
   const text = `My groceries shrank. ${money(report.annualExtra, false)} a year extra for the same amount. Checked on my own device with Shrinkwatch.`;
@@ -262,36 +264,37 @@ nativeShare.onclick = async () => {
 
 /* Start ------------------------------------------------------------------------------------- */
 
-// The build prerendered the hero, so start its count-up first and build the rest in the next task.
-previewEmpty();
-countUp($('headline'));
-// Earlier dismissals change the numbers, so only then is the hero redone at startup.
-if (dismissed.length) {
-  setTimeout(() => {
-    render();
-    renderHero(report);
-  }, 0);
-}
 const wakeBelow = () => {
   if (belowLive) return;
   belowLive = true;
   render();
 };
-new IntersectionObserver((entries, io) => {
-  if (entries.some((e) => e.isIntersecting)) {
-    io.disconnect();
+// Draw the card once the self-hosted faces are in, so the PNG never uses fallbacks.
+const wakeCard = () =>
+  fontsReady().then(() => {
     wakeBelow();
+    cardLive = true;
+    drawCard();
+  });
+const onceNear = (el: HTMLElement, margin: string, run: () => void) =>
+  new IntersectionObserver((entries, io) => {
+    if (entries.some((e) => e.isIntersecting)) {
+      io.disconnect();
+      run();
+    }
+  }, { rootMargin: margin }).observe(el);
+
+// The build prerendered the first screen. Touch the DOM only after it has painted, so the
+// first full layout is part of the paint and not a long task in a script.
+function start() {
+  nativeShare.hidden = !canShareFiles();
+  countUp($('headline'));
+  // Earlier dismissals change the numbers, so only then is the hero redone.
+  if (dismissed.length) {
+    render();
+    renderHero(report);
   }
-}, { rootMargin: '1200px 0px' }).observe($('receipt'));
-// Redraw the card once the self-hosted faces are in, so the PNG never uses fallbacks.
-const wakeCard = () => fontsReady().then(() => {
-  wakeBelow();
-  cardLive = true;
-  drawCard();
-});
-new IntersectionObserver((entries, io) => {
-  if (entries.some((e) => e.isIntersecting)) {
-    io.disconnect();
-    wakeCard();
-  }
-}, { rootMargin: '800px 0px' }).observe($('share'));
+  onceNear($('receipt'), '1200px 0px', wakeBelow);
+  onceNear($('share'), '800px 0px', wakeCard);
+}
+requestAnimationFrame(() => setTimeout(start, 0));
