@@ -6,8 +6,11 @@ import { unitPriceLabel, type Size } from '../src/size.ts';
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-const USD = [0, 2].map((d) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: d, maximumFractionDigits: d }));
-export const money = (n: number, cents = true) => USD[cents ? 1 : 0].format(n);
+/** $1,234.56 without Intl, whose first use is slow enough to show up as a long task on phones. */
+export const money = (n: number, cents = true) => {
+  const [whole, frac] = Math.abs(n).toFixed(cents ? 2 : 0).split('.');
+  return `${n < 0 ? '-' : ''}$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${frac ? `.${frac}` : ''}`;
+};
 
 const pct = (n: number, sign = true) => `${sign && n > 0 ? '+' : ''}${n.toFixed(1)}%`;
 
@@ -563,7 +566,10 @@ export function initTheme(button: HTMLElement | null, labels = { dark: 'Dark pap
   const saved = get();
   if (saved) root.dataset.theme = saved;
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-  const label = () => button && (button.textContent = isDark() ? labels.light : labels.dark);
+  const label = () => {
+    const text = isDark() ? labels.light : labels.dark;
+    if (button && button.textContent !== text) button.textContent = text;
+  };
   label();
   if (button) button.onclick = () => (set(isDark() ? 'light' : 'dark'), label());
 }
