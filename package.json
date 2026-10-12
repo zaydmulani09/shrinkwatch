@@ -14,7 +14,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "build": "npm run build -w @shrinkwatch/extension && npm run build -w @shrinkwatch/site",
-    "smoke": "npm run smoke -w @shrinkwatch/extension",
+    "smoke": "npm run smoke --workspaces --if-present",
     "zip": "node scripts/zip.mjs packages/extension/dist shrinkwatch-extension.zip",
     "check": "npm run typecheck && npm test && npm run build && npm run smoke"
   },
