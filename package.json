@@ -1,0 +1,30 @@
+{
+  "name": "shrinkwatch",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Find the groceries you rebuy that quietly got smaller. Local only.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/extension",
+    "packages/site"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "npm run build -w @shrinkwatch/extension && npm run build -w @shrinkwatch/site",
+    "smoke": "npm run smoke -w @shrinkwatch/extension",
+    "zip": "node scripts/zip.mjs packages/extension/dist shrinkwatch-extension.zip",
+    "check": "npm run typecheck && npm test && npm run build && npm run smoke"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "@types/chrome": "^0.3.5",
+    "@types/node": "^26.6.5",
+    "esbuild": "^0.28.2",
+    "jsdom": "^30.1.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@shrinkwatch/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "smoke": "playwright test -c e2e"
+  },
+  "dependencies": { "@shrinkwatch/core": "0.1.0" }
+}
