@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Shrinkwatch</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="popup">
+  <header class="brand"><img src="logo.svg" alt="" width="22" height="22"><b>Shrinkwatch</b></header>
+  <section class="card mini" id="mini" aria-live="polite"></section>
+  <div class="notice" id="status" hidden></div>
+  <div class="stack-sm">
+    <button class="btn-primary" id="capture">Capture this page</button>
+    <button id="scan">Scan older orders</button>
+    <button id="open">Open dashboard</button>
+  </div>
+  <p class="foot muted">Works on your Amazon, Walmart, Instacart, Target, and Kroger order history. Stored only on this device.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shrinkwatch</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap row between">
+      <a class="brand" href="#"><img src="logo.svg" alt="" width="24" height="24"><b>Shrinkwatch</b></a>
+      <nav class="row">
+        <a href="#results">Results</a>
+        <a href="#share">Share</a>
+        <a href="#import">Import</a>
+        <a href="#data">Data</a>
+        <a href="#health">Selector health</a>
+        <button class="btn-ghost" id="theme">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap stack">
+    <div id="headline"></div>
+
+    <section id="results" class="stack">
+      <h2 class="section-title">Items that shrank</h2>
+      <div id="list"></div>
+    </section>
+
+    <section id="share" class="stack">
+      <h2 class="section-title">Share card</h2>
+      <p class="muted">Tick up to three items above. The card shows only the headline and those items: no store, dates, prices paid, or orders.</p>
+      <div class="card sw-share pad"><canvas id="card" width="1200" height="630" aria-label="Share card preview"></canvas></div>
+      <div class="row"><button class="btn-primary" id="download">Download PNG</button></div>
+    </section>
+
+    <section id="import" class="stack">
+      <h2 class="section-title">Paste or import orders</h2>
+      <p class="muted">Paste text copied from an order page or receipt, or load a CSV (Amazon's order history export works). It is parsed right here.</p>
+      <textarea id="paste" placeholder="Order placed March 4, 2025&#10;Gatorade Thirst Quencher Fruit Punch 32 fl oz  Qty 2  $4.96&#10;Doritos Nacho Cheese Party Size 9.75 oz  $5.29"></textarea>
+      <div class="row">
+        <label class="muted" for="retailer">Store</label>
+        <select id="retailer">
+          <option value="import">Other / mixed</option>
+          <option value="amazon">Amazon</option>
+          <option value="walmart">Walmart</option>
+          <option value="instacart">Instacart</option>
+          <option value="target">Target</option>
+          <option value="kroger">Kroger</option>
+        </select>
+        <button class="btn-primary" id="doImport">Import</button>
+        <label class="btn" for="file">Load CSV file</label>
+        <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+      </div>
+      <div class="notice" id="importStatus" hidden></div>
+    </section>
+
+    <section id="data" class="stack">
+      <h2 class="section-title">Your data</h2>
+      <div class="card pad stack-sm">
+        <p id="counts" class="num"></p>
+        <p class="muted">Stored in this browser's extension storage. Shrinkwatch makes no network requests.</p>
+        <div class="row">
+          <button id="export">Export JSON</button>
+          <button id="clear">Delete everything</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="health" class="stack">
+      <h2 class="section-title">Selector health</h2>
+      <p class="muted">What each capture saw. Store pages change without notice; if a store shows links but no prices or dates here, its adapter needs a fix.</p>
+      <div id="healthList" class="stack-sm"></div>
+    </section>
+  </main>
+  <script src="dashboard.js"></script>
+</body>
+</html>
