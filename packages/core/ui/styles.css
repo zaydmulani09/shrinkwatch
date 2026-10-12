@@ -5,40 +5,52 @@
   src: url("fonts/newsreader.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
 }
 @font-face {
   font-family: "Newsreader";
   src: url("fonts/newsreader-italic.woff2") format("woff2");
   font-weight: 400 600;
   font-style: italic;
-  font-display: optional;
+  font-display: swap;
 }
 @font-face {
   font-family: "Libre Franklin";
   src: url("fonts/libre-franklin.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
 }
 @font-face {
   font-family: "IBM Plex Mono";
   src: url("fonts/ibm-plex-mono-400.woff2") format("woff2");
   font-weight: 400;
-  font-display: optional;
+  font-display: swap;
 }
 @font-face {
   font-family: "IBM Plex Mono";
   src: url("fonts/ibm-plex-mono-500.woff2") format("woff2");
   font-weight: 500;
-  font-display: optional;
+  font-display: swap;
 }
 @font-face {
   font-family: "IBM Plex Mono";
   src: url("fonts/ibm-plex-mono-600.woff2") format("woff2");
   font-weight: 600;
-  font-display: optional;
+  font-display: swap;
 }
+
+
+/* Local fallbacks scaled to the web faces' widths (measured), so swapping in the real faces does not reflow text. */
+@font-face { font-family: "Newsreader Fallback"; src: local("Georgia"); font-weight: 400; size-adjust: 97.7%; }
+@font-face { font-family: "Newsreader Fallback"; src: local("Georgia Bold"), local("Georgia-Bold"); font-weight: 700; size-adjust: 97.7%; }
+@font-face { font-family: "Newsreader Fallback"; src: local("Georgia Italic"), local("Georgia-Italic"); font-style: italic; size-adjust: 92.9%; }
+@font-face { font-family: "Franklin Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 400; size-adjust: 103.6%; }
+@font-face { font-family: "Franklin Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700; size-adjust: 103.6%; }
+@font-face { font-family: "Plex Fallback"; src: local("Consolas"); font-weight: 400; size-adjust: 109.1%; }
+@font-face { font-family: "Plex Fallback"; src: local("Consolas Bold"), local("Consolas-Bold"); font-weight: 700; size-adjust: 109.1%; }
+@font-face { font-family: "Plex Fallback Menlo"; src: local("Menlo"), local("Menlo-Regular"); size-adjust: 99.7%; }
+@font-face { font-family: "Plex Fallback Courier"; src: local("Courier New"), local("CourierNewPSMT"); size-adjust: 100%; }
 
 :root {
   --paper: #f3eee3;
@@ -47,9 +59,9 @@
   --ink-2: #5e5646;
   --rule: #cfc5b0;
   --loss: #b8321b;
-  --display: "Newsreader", Georgia, "Times New Roman", serif;
-  --text: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --display: "Newsreader", "Newsreader Fallback", Georgia, serif;
+  --text: "Libre Franklin", "Franklin Fallback", Arial, sans-serif;
+  --mono: "IBM Plex Mono", "Plex Fallback", "Plex Fallback Menlo", "Plex Fallback Courier", monospace;
   color-scheme: light;
 }
 

@@ -17,8 +17,8 @@ await build({
 });
 
 cpSync('static', dist, { recursive: true });
-// Fonts ship inside the extension, so there is no network wait: block briefly instead of the site's optional.
-writeFileSync(`${dist}/styles.css`, readFileSync('../core/ui/styles.css', 'utf8').replaceAll('font-display: optional', 'font-display: block'));
+// Fonts ship inside the extension, so there is no network wait: block briefly instead of the site's swap.
+writeFileSync(`${dist}/styles.css`, readFileSync('../core/ui/styles.css', 'utf8').replaceAll('font-display: swap', 'font-display: block'));
 cpSync('../core/ui/fonts', `${dist}/fonts`, { recursive: true });
 const manifest = JSON.parse(readFileSync('static/manifest.json', 'utf8'));
 manifest.version = JSON.parse(readFileSync('../../package.json', 'utf8')).version;
