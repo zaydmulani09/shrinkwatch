@@ -1,6 +1,6 @@
 {
   "name": "@shrinkwatch/site",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,6 @@
     "smoke": "playwright test -c e2e"
   },
   "dependencies": {
-    "@shrinkwatch/core": "0.1.0"
+    "@shrinkwatch/core": "0.1.1"
   }
 }

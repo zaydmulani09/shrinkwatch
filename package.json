@@ -1,7 +1,7 @@
 {
   "name": "shrinkwatch",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find the groceries you rebuy that quietly got smaller. Local only.",
   "license": "MIT",
   "type": "module",
