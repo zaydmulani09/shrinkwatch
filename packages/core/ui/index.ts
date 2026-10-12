@@ -101,6 +101,16 @@ export function renderList(el: HTMLElement, r: Report, opts: ListOptions = {}): 
   el.querySelectorAll<HTMLInputElement>('[data-share]').forEach((c) => (c.onchange = () => opts.onShare?.(c.dataset.share!, c.checked)));
 }
 
+/** Product name without the package size, for tight spots like the share card. */
+export const shortName = (name: string) =>
+  name
+    .split(/,| - /)[0]
+    .replace(/\s+\d[\d./ ]*\s*(fl\.? ?oz|oz|ounces?|qt|lbs?|ct|count|kg|g|ml|l|gal|pk|pack)\b.*$/i, '')
+    .trim();
+
+const perUnit = (f: Flag) =>
+  f.newSize.dimension === 'mass' ? 'per oz' : f.newSize.dimension === 'volume' ? 'per fl oz' : f.newSize.unit === 'ct' ? 'each' : `per ${f.newSize.unit.replace(/s$/, '')}`;
+
 /** Default share selection: the three costliest flags. */
 export const defaultShare = (r: Report) => new Set(r.flags.slice(0, 3).map((f) => f.id));
 
@@ -159,14 +169,14 @@ export function drawShareCard(canvas: HTMLCanvasElement, r: Report, ids: Iterabl
     ctx.fill();
     ctx.fillStyle = '#f1f0ec';
     ctx.font = font(650, 24);
-    ctx.fillText(fit(ctx, f.name, 560), 96, y);
+    ctx.fillText(fit(ctx, shortName(f.name), 540), 96, y);
     ctx.fillStyle = '#9b9ba6';
     ctx.font = font(600, 24);
     const sizes = `${f.oldSize.label} → ${f.newSize.label}`;
-    ctx.fillText(fit(ctx, sizes, 260), 680, y);
+    ctx.fillText(fit(ctx, sizes, 250), 660, y);
     ctx.fillStyle = '#ff5f63';
     ctx.font = font(800, 24);
-    const inc = `${pct(f.hiddenIncreasePct)}/unit`;
+    const inc = `${pct(f.hiddenIncreasePct)} ${perUnit(f)}`;
     ctx.fillText(inc, W - 96 - ctx.measureText(inc).width, y);
     y += 72;
   }
