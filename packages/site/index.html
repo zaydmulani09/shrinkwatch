@@ -3,120 +3,203 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Shrinkwatch</title>
-  <meta name="description" content="Find the groceries you rebuy that quietly got smaller, and what it costs you. Runs on your own order history, entirely in your browser.">
-  <meta property="og:title" content="Shrinkwatch: your groceries shrank. Here is what it costs you.">
-  <meta property="og:description" content="Reads your own grocery order history, finds items that got smaller, and puts a dollar figure on it. Nothing leaves your browser.">
+  <meta name="theme-color" content="#f3eee3">
+  <title>Shrinkwatch: what got smaller in your groceries</title>
+  <meta name="description" content="See which groceries you keep buying got smaller, and what it costs you a year. Reads your own order history, entirely in your browser.">
+  <meta property="og:title" content="Shrinkwatch: what got smaller in your groceries">
+  <meta property="og:description" content="Paste your grocery orders and see which items shrank and what it costs you a year. Nothing leaves your browser.">
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="fonts/ibm-plex-mono-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap row between">
-      <a class="brand" href="#top"><img src="icon.png" alt="" width="24" height="24"><b>Shrinkwatch</b></a>
-      <nav class="row">
-        <a href="#demo">Demo</a>
-        <a href="#how">How it works</a>
+  <a class="skip" href="#start">Skip to checking your own orders</a>
+  <header class="masthead">
+    <div class="wrap mast-row">
+      <a class="wordmark" href="#top">Shrinkwatch</a>
+      <span class="label mast-tag">A receipt for what got smaller</span>
+      <nav aria-label="Sections">
+        <a href="#start">Your orders</a>
+        <a href="#receipt">The receipt</a>
+        <a href="#method">How it works</a>
         <a href="#privacy">Privacy</a>
-        <a href="https://github.com/zaydmulani09/shrinkwatch">GitHub</a>
-        <button class="btn-ghost" id="theme">Dark mode</button>
+        <a href="https://github.com/zaydmulani09/shrinkwatch">Source</a>
       </nav>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero wrap">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="visually-hidden">Shrinkwatch: what got smaller in your groceries</h1>
       <div class="hero-copy">
-        <p class="eyebrow">Shrinkflation, measured on your own receipts</p>
-        <h1>Your groceries got smaller. See what it costs you.</h1>
-        <p class="lede">Shrinkwatch reads your own order history from Amazon, Walmart, Instacart, Target, and Kroger, finds the things you keep rebuying that quietly shrank, and turns it into one number. It runs entirely in your browser.</p>
-        <div class="row">
-          <a class="btn btn-primary" href="#demo">Try it with sample orders</a>
-          <a class="btn" href="https://github.com/zaydmulani09/shrinkwatch/releases/latest">Get the Chrome extension</a>
-        </div>
-      </div>
-      <figure class="hero-art card" aria-label="Example: a 32 fl oz bottle became 28 fl oz at the same price">
-        <div class="art-row"><span class="art-name">Sports drink</span><span class="chip chip-accent">Same price: $2.48</span></div>
-        <div class="art-bar"><div class="art-fill old"></div><span>32 fl oz</span></div>
-        <div class="art-bar"><div class="art-fill new"></div><span>28 fl oz</span></div>
-        <div class="art-foot"><span>12.5% less in the bottle</span><b>+14.3% per fl oz</b></div>
-      </figure>
-    </section>
-
-    <section id="demo" class="wrap stack demo">
-      <div class="section-head">
-        <h2>Try it</h2>
-        <p class="muted">Use the sample history, or paste your own order text or CSV. It is parsed by this page, on your device. Open your browser's network tab and watch: nothing is sent.</p>
-      </div>
-      <div class="card pad stack">
-        <div class="row">
-          <button class="btn-primary" id="sample">Load sample orders</button>
-          <span class="muted small">21 months of made up orders from five stores.</span>
-        </div>
-        <textarea id="paste" aria-label="Paste order text or CSV" placeholder="Paste order text or a CSV here, for example:&#10;&#10;Order placed March 4, 2025&#10;Gatorade Thirst Quencher Fruit Punch 32 fl oz  Qty 2  $4.96&#10;Order placed September 3, 2025&#10;Gatorade Thirst Quencher Fruit Punch 28 fl oz  Qty 2  $4.96"></textarea>
-        <div class="row">
-          <button id="analyze">Analyze pasted orders</button>
-          <label class="btn" for="file">Open CSV file</label>
-          <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" hidden>
-          <button class="btn-ghost" id="reset" hidden>Clear</button>
-        </div>
-        <div class="notice" id="status" hidden></div>
-      </div>
-
-      <div id="results" class="stack" hidden>
         <div id="headline"></div>
-        <h3 class="section-title">Items that shrank</h3>
-        <div id="list"></div>
-        <h3 class="section-title">Share card</h3>
-        <p class="muted small">Tick up to three items. The image holds the headline and those items only: no store, dates, prices paid, or orders.</p>
-        <div class="card sw-share pad"><canvas id="card" width="1200" height="630" aria-label="Share card preview"></canvas></div>
-        <div class="row"><button class="btn-primary" id="download">Download PNG</button></div>
+        <div class="hero-cta">
+          <a class="btn btn-ink" href="#start">Check my own orders</a>
+          <a class="btn-text" href="#receipt">See the full receipt</a>
+        </div>
+        <p class="hero-note">This is a sample household: invented orders built on package changes that were reported in the news. Your own orders never leave this device.</p>
+      </div>
+      <figure class="hero-pack" id="heroPack"></figure>
+    </section>
+
+    <section id="start" class="sec" aria-labelledby="start-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <span class="label">01</span>
+          <h2 id="start-title">Check your own orders</h2>
+          <p>Three ways in. None of them needs an account, and none of them sends your orders anywhere.</p>
+        </header>
+        <ol class="ways">
+          <li>
+            <span class="way-mark">A</span>
+            <h3>Paste your order history</h3>
+            <p>Open your orders page on any grocery site, select all, copy, and paste it below. A receipt or a CSV export works too.</p>
+            <a class="btn btn-ink" href="#paste" id="goPaste">Paste orders</a>
+          </li>
+          <li>
+            <span class="way-mark">B</span>
+            <h3>Install the Chrome extension</h3>
+            <p>It reads your order pages on Amazon, Walmart, Instacart, Target, and Kroger as you open them, and keeps everything in your browser.</p>
+            <a class="btn" href="https://github.com/zaydmulani09/shrinkwatch/releases/latest">Download for Chrome</a>
+            <details class="steps">
+              <summary>How to install it</summary>
+              <ol>
+                <li>Download <code>shrinkwatch-extension.zip</code> and unzip it.</li>
+                <li>Go to <code>chrome://extensions</code> and turn on Developer mode.</li>
+                <li>Click Load unpacked and pick the unzipped folder.</li>
+                <li>Open your order history on a supported store.</li>
+              </ol>
+            </details>
+          </li>
+          <li>
+            <span class="way-mark">C</span>
+            <h3>Keep exploring the sample</h3>
+            <p>Twenty-one months of invented orders from five stores. Open any line on the receipt to see the packs and the price history.</p>
+            <a class="btn" href="#receipt">Read the receipt</a>
+          </li>
+        </ol>
+
+        <div id="paste" class="paste" tabindex="-1">
+          <div class="paste-input">
+            <label class="label" for="pasteBox">Your order text or CSV</label>
+            <textarea id="pasteBox" spellcheck="false" autocomplete="off" placeholder="Paste here. Each item needs a price, and a date somewhere above it, like:&#10;&#10;Order placed March 4, 2025&#10;Skippy Creamy Peanut Butter 16.3 oz   $2.99"></textarea>
+            <div class="paste-tools">
+              <button type="button" id="example">Fill in an example</button>
+              <label class="btn" for="file">Open a file</label>
+              <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" class="visually-hidden" tabindex="-1">
+              <button type="button" class="btn-text" id="clearPaste">Clear</button>
+            </div>
+          </div>
+          <aside class="preview" aria-labelledby="preview-title">
+            <h3 id="preview-title">What we understood</h3>
+            <div id="previewBody" aria-live="polite"></div>
+            <button type="button" class="btn btn-ink run" id="run" disabled>Show my receipt</button>
+          </aside>
+        </div>
       </div>
     </section>
 
-    <section id="how" class="wrap stack">
-      <div class="section-head"><h2>How it works</h2></div>
-      <div class="steps">
-        <div class="card pad">
-          <span class="step">1</span>
-          <h3>Capture</h3>
-          <p class="muted">The extension reads order pages as you open them, or scans older pages when you ask. No logins are shared and nothing is scraped in the background.</p>
-        </div>
-        <div class="card pad">
-          <span class="step">2</span>
-          <h3>Match</h3>
-          <p class="muted">Purchases are grouped by the store's product id, or by name with sizes stripped. Two sizes bought in the same period stay separate, so a 12 oz box never looks like a shrunken 18 oz box.</p>
-        </div>
-        <div class="card pad">
-          <span class="step">3</span>
-          <h3>Measure</h3>
-          <p class="muted">Any drop of 2% or more is flagged with the old and new unit price. Your own buying frequency turns it into dollars a year.</p>
+    <section id="receipt" class="sec" aria-labelledby="receipt-title">
+      <div class="wrap sec-grid">
+        <header class="sec-head">
+          <span class="label">02</span>
+          <h2 id="receipt-title">The receipt</h2>
+          <p id="receiptIntro">Every item this household rebuys that got smaller, ranked by what the change costs a year. Open a line to see the packs side by side, the price history, and how sure the match is.</p>
+          <button type="button" class="btn" id="backToSample" hidden>Back to the sample</button>
+        </header>
+        <div class="sec-body">
+          <div id="yourHeadline" class="your-headline" hidden></div>
+          <div id="receiptBody"></div>
         </div>
       </div>
     </section>
 
-    <section id="privacy" class="wrap stack">
-      <div class="section-head"><h2>Privacy, enforced in code</h2></div>
-      <div class="card pad privacy">
-        <ul>
-          <li><b>No servers.</b> There is no Shrinkwatch backend, account, or analytics.</li>
-          <li><b>This page cannot phone home.</b> Its Content Security Policy sets <code>connect-src 'none'</code>, so the browser blocks every network request from scripts.</li>
-          <li><b>The extension asks for one permission:</b> storage. It runs only on the five supported stores.</li>
-          <li><b>The build fails on network code.</b> A check rejects any use of fetch, XMLHttpRequest, sendBeacon, or WebSocket in the extension.</li>
-          <li><b>Open source.</b> Read every line on <a href="https://github.com/zaydmulani09/shrinkwatch">GitHub</a>.</li>
-        </ul>
+    <section id="share" class="sec" aria-labelledby="share-title">
+      <div class="wrap sec-grid">
+        <header class="sec-head">
+          <span class="label">03</span>
+          <h2 id="share-title">Make a card</h2>
+          <p>Pick up to three items. The card shows the yearly figure and those items only: no store, no dates, no prices paid.</p>
+          <div id="sharePicks"></div>
+        </header>
+        <div class="sec-body">
+          <div class="share-preview"><canvas id="card" width="1200" height="630" role="img" aria-label="Share card preview"></canvas></div>
+          <div class="share-tools">
+            <button type="button" class="btn btn-ink" id="download">Download PNG</button>
+            <button type="button" class="btn" id="copy">Copy image</button>
+            <button type="button" class="btn" id="nativeShare" hidden>Share</button>
+          </div>
+          <p class="note" id="shareNote" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="sec" aria-labelledby="method-title">
+      <div class="wrap sec-grid">
+        <header class="sec-head">
+          <span class="label">04</span>
+          <h2 id="method-title">How it works</h2>
+          <p>The same code runs here and in the extension. It is short, and it is <a href="https://github.com/zaydmulani09/shrinkwatch/tree/main/packages/core/src">open</a>.</p>
+        </header>
+        <div class="sec-body prose">
+          <h3>Reading your orders</h3>
+          <p>Each item line gives a name, a price, sometimes a quantity, and a package size like <span class="mono">9.25 oz</span>, <span class="mono">6 x 12 fl oz</span>, or <span class="mono">12 rolls, 244 sheets per roll</span>. Sizes become grams, millilitres, or a count, so <span class="mono">1 lb</span> and <span class="mono">16 oz</span> compare as the same thing. The order date comes from the nearest date above the item.</p>
+          <h3>Deciding two purchases are the same product</h3>
+          <p>If the store gives a product number, purchases with the same number are the same product. If not, names are compared after removing the size and filler words, and they have to agree on at least three quarters of their words. Purchases from different stores are never compared, because their prices differ.</p>
+          <p>If you bought two sizes during the same months, say a 12 oz and an 18 oz box, those are two products sold side by side, not a shrink. Only a size that replaced the old one counts.</p>
+          <h3>What "Sure" and "Likely" mean</h3>
+          <p><b>Sure</b> means the store used the same product number before and after the change. <b>Likely</b> means the match came from the names, usually because the store gave the smaller pack a new number. Glance at the names on Likely lines, and take anything that is really a different product off the receipt.</p>
+          <h3>Counting the cost</h3>
+          <p>A drop of 2% or more counts. The old and new prices are the typical price you paid at each size, so one sale does not fake an increase. The yearly figure is how much more you now pay for the amount you buy, times how often you actually bought it. A short history is never stretched into a bigger number.</p>
+          <h3>What it can get wrong</h3>
+          <ul>
+            <li>Store pages change. The extension may miss items until it is updated, and pasting still works.</li>
+            <li>"oz" means weight unless it says "fl oz", so a store that switches labels between the two will not be compared.</li>
+            <li>If you kept buying old stock after the new size appeared, the two sizes look like they were sold side by side, and the shrink is not counted. It errs toward missing a shrink rather than inventing one.</li>
+            <li>Prices are what the order page shows. Some stores show them after coupons, and none include tax.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="sec" aria-labelledby="privacy-title">
+      <div class="wrap sec-grid">
+        <header class="sec-head">
+          <span class="label">05</span>
+          <h2 id="privacy-title">Check the privacy claim yourself</h2>
+          <p>"Nothing leaves your device" is easy to say. Here is how to see it with your own eyes, in about a minute.</p>
+        </header>
+        <div class="sec-body">
+          <ol class="verify">
+            <li><p>Open your browser's developer tools: <kbd>F12</kbd>, or <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>I</kbd> on Windows and Linux, <kbd>Cmd</kbd> <kbd>Option</kbd> <kbd>I</kbd> on a Mac.</p></li>
+            <li><p>Click the <b>Network</b> tab and reload this page. You will see this page's own files: the HTML page, one script, the fonts, and an icon. All from this address.</p></li>
+            <li><p>Clear the list with the <span class="mono">⊘</span> button, then paste orders above and press Show my receipt.</p></li>
+            <li><p>The list stays empty. Your orders were read by the script already on the page, and nothing was sent.</p></li>
+          </ol>
+          <p class="prose-note">The page also carries a Content Security Policy with <code>connect-src 'none'</code>, which tells the browser to refuse any network request the page's scripts might try. The extension asks for one permission, storage, and its build fails if code that can send data shows up.</p>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="wrap foot muted small">
-    <p>Sample data mirrors publicly reported package changes; its prices and dates are invented. Store adapters are best effort and can break when a store redesigns its pages. Not affiliated with any retailer.</p>
+  <footer class="colophon">
+    <div class="wrap colo-row">
+      <p>Set in Newsreader, Libre Franklin, and IBM Plex Mono, all served from this site. Sample data uses package changes reported in the news; its prices and dates are invented. Not affiliated with any store.</p>
+      <div class="colo-links">
+        <a href="https://github.com/zaydmulani09/shrinkwatch">Source on GitHub</a>
+        <a href="https://github.com/zaydmulani09/shrinkwatch/blob/main/PRIVACY.md">Privacy policy</a>
+        <button type="button" class="btn-text" id="theme">Dark paper</button>
+      </div>
+    </div>
   </footer>
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
